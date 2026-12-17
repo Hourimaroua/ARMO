@@ -7,7 +7,7 @@ Tous les arguments sont des octets (bytes).
 """
 import hashlib
 
-from eddsa.curve import B, L, addition, multiplication, encoder, decoder
+from eddsa.curve import B, L, addition, multiplication, encoder, decoder, est_ordre_faible
 from eddsa.keys import deriver_secret, cle_publique
 
 
@@ -40,6 +40,8 @@ def verifier(message, signature, cle_pub):
     R = decoder(R_octets)
     A = decoder(cle_pub)
     if R is None or A is None:
+        return False
+    if est_ordre_faible(A):           # refuse les clés publiques de petit ordre (plus strict que le RFC)
         return False
 
     k = _sha512_entier(R_octets + cle_pub + message) % L

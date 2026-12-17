@@ -1,0 +1,4 @@
+# Bibliothèque de référence pour comparer notre Ed25519 (tests et benchmark)
+cryptography
+# Interface web
+Django>=4.2

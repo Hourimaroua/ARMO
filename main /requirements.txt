@@ -1,0 +1,3 @@
+# Bibliothèque de référence pour comparer notre Ed25519 (tests et benchmark)
+cryptography
+# Ajouter Django ici quand l'interface web sera mise en place (ex. Django>=4.2)

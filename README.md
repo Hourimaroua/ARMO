@@ -14,7 +14,10 @@ Blockchain-ARMO/
 ├── security/attacks.py                attaques (nonce ECDSA, malléabilité low-s, rejeu)
 ├── benchmarks/comparison.py           temps, tailles, débit de vérification
 ├── tests/                             tests unitaires (vecteurs RFC 6979 et RFC 8032)
-├── main.py                            démonstration
+├── eddsa_app/                         page web Django pour EdDSA (vues, gabarit, tests)
+├── config/                            réglages Django (settings.py, urls.py)
+├── manage.py                          lancement du serveur Django
+├── main.py                            démonstration en ligne de commande
 └── requirements.txt
 ```
 
@@ -24,6 +27,8 @@ Blockchain-ARMO/
 pip install -r requirements.txt
 python main.py demo                 # démonstration EdDSA
 python main.py bench                # comparaison des performances
+python manage.py runserver          # interface web : http://127.0.0.1:8000/eddsa/
+python manage.py test eddsa_app     # tests de la page web
 python -m unittest discover -s tests -t .    # tous les tests (depuis la racine du projet)
 ```
 

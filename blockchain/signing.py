@@ -47,13 +47,11 @@ def _charger_eddsa() -> SignatureScheme:
 
 
 def _charger_ecdsa_equipe() -> SignatureScheme | None:
-    """Tente de charger le package ecdsa/ de Personne 1 s'il existe déjà."""
+    """Charge ecdsa/api.py de Personne 1 s'il existe, sinon None (substitut temporaire)."""
     try:
-        from ecdsa.keys import generer_cles  # type: ignore[import-not-found]
-        from ecdsa.signature import signer  # type: ignore[import-not-found]
-        from ecdsa.verification import verifier  # type: ignore[import-not-found]
-    except (ImportError, AttributeError):
-        return None
+        from ecdsa.api import generer_cles, signer, verifier  # type: ignore[import-not-found]
+    except ModuleNotFoundError:
+        return None  # package de Personne 1 absent
 
     return SignatureScheme(
         name="ecdsa",
@@ -62,7 +60,6 @@ def _charger_ecdsa_equipe() -> SignatureScheme | None:
         verifier=verifier,
         est_temporaire=False,
     )
-
 
 def _charger_ecdsa_temporaire() -> SignatureScheme:
     # TEMPORAIRE: remplacer par le package ecdsa/ de Personne 1

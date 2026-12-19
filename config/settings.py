@@ -12,9 +12,14 @@ ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
     "eddsa_app",        # front EdDSA (personne 2)
+<<<<<<< HEAD
     # "ecdsa_app",      # front ECDSA (personne 1)
     "django.contrib.staticfiles",  # fichiers statiques CSS/JS hors ligne (personne 3)
     "blockchain_app",   # front blockchain (personne 3)
+=======
+    "ecdsa_app",        # front ECDSA (personne 1)
+    # "blockchain_app", # front blockchain (personne 3)
+>>>>>>> origin/main
 ]
 
 MIDDLEWARE = [
@@ -34,7 +39,11 @@ TEMPLATES = [{
 LANGUAGE_CODE = "fr"
 TIME_ZONE = "Africa/Algiers"
 USE_TZ = True
+<<<<<<< HEAD
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Fichiers statiques locaux (personne 3)
 STATIC_URL = "static/"
+=======
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+>>>>>>> origin/main

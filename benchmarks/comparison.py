@@ -75,14 +75,13 @@ def charger_bibliotheque():
 
 
 def charger_ecdsa():
-    """À ADAPTER avec la personne 1 : les noms des fonctions de son dossier ecdsa/.
-    Interface convenue : generer_cles() -> (priv, pub) ; signer(msg, priv) ; verifier(msg, sig, pub)."""
+    """ECDSA (secp256k1) from scratch, via l'interface en octets de ecdsa/api.py :
+    generer_cles() -> (priv, pub) ; signer(msg, priv) ; verifier(msg, sig, pub)."""
     try:
-        from ecdsa.keys import generer_cles
-        from ecdsa.signature import signer
-        from ecdsa.verification import verifier
+        from ecdsa.api import generer_cles, signer, verifier
         return generer_cles, signer, verifier
-    except (ImportError, AttributeError):
+    except (ImportError, AttributeError) as erreur:
+        print(f"(ECDSA indisponible : {erreur})")
         return None
 
 
@@ -106,8 +105,6 @@ def main(n=10):
     ecdsa = charger_ecdsa()
     if ecdsa:
         resultats.append(mesurer("ECDSA (from scratch)", *ecdsa, n=n))
-    else:
-        print("(ECDSA non branché : voir charger_ecdsa() avec la personne 1)")
 
     afficher(resultats)
     print("\nDébit de validation d'un bloc ~ verif/s : un bloc de N transactions "

@@ -1,0 +1,88 @@
+{% extends "blockchain_app/base.html" %}
+{% load static %}
+
+{% block content %}
+<p class="page-intro">Consultez les transactions en attente et minez un nouveau bloc pour les confirmer de façon permanente et gagner 50 pièces.</p>
+
+<section class="comprendre">
+  <button type="button" class="comprendre-toggle" aria-expanded="false">
+    <span>Comprendre : mempool et preuve de travail (minage)</span>
+    <span class="comprendre-chevron">Afficher ▼</span>
+  </button>
+  <div class="comprendre-body" hidden>
+    <p>Le <strong>mempool</strong> est la salle d'attente des transactions déjà signées mais pas encore inscrites dans un bloc. Pour valider ces transactions, un mineur les regroupe dans un bloc et ajoute une transaction spéciale (<strong>coinbase</strong>) qui lui verse la récompense de 50 pièces.</p>
+    <p>La <strong>preuve de travail</strong> consiste à chercher un nombre (nonce) tel que le hash du bloc commence par un certain nombre de zéros. Plus la difficulté est élevée, plus il faut d'essais en moyenne.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Miner un bloc</h2>
+  </div>
+  <div id="mining-no-wallet" class="alert alert-info" hidden>
+    Créez d'abord un portefeuille pour recevoir la récompense de minage : <a href="{% url 'blockchain_wallets' %}">Page Portefeuilles</a>.
+  </div>
+  <form id="mine-form" novalidate>
+    <div class="form-grid">
+      <div class="field">
+        <label for="miner-wallet">Portefeuille du mineur (+50 pièces)</label>
+        <select id="miner-wallet" class="select" required></select>
+      </div>
+      <div class="field">
+        <label for="mine-difficulty">Difficulté (zéros hexadécimaux en tête)</label>
+        <select id="mine-difficulty" class="select">
+          <option value="1">1 — très rapide (~16 essais)</option>
+          <option value="2">2 — rapide (~256 essais)</option>
+          <option value="3" selected>3 — moyen (~4 096 essais)</option>
+          <option value="4">4 — exigeant (~65 536 essais)</option>
+          <option value="5">5 — lent (~1 048 576 essais)</option>
+        </select>
+        <span id="difficulty-warning" class="field-hint" hidden style="color: var(--color-warning); font-weight: 600;">
+          Attention : la difficulté 5 peut prendre plusieurs secondes selon votre machine.
+        </span>
+      </div>
+      <div>
+        <button id="mine-submit" type="submit" class="btn btn-primary">Miner un bloc</button>
+      </div>
+    </div>
+  </form>
+
+  <div id="mining-spinner" class="loading-box" hidden>
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Recherche d'un nonce valide en cours…</span>
+  </div>
+
+  <div id="mine-result" class="alert alert-success" style="margin-top: 16px; margin-bottom: 0;" hidden>
+    <div style="font-weight: 700; margin-bottom: 8px;" id="mine-result-title"></div>
+    <div class="stats-grid" style="margin-bottom: 12px;">
+      <div class="stat-card">
+        <div class="stat-label">Nonce trouvé</div>
+        <div id="mine-res-nonce" class="stat-value mono">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tentatives</div>
+        <div id="mine-res-attempts" class="stat-value mono">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Temps</div>
+        <div id="mine-res-duration" class="stat-value">—</div>
+      </div>
+    </div>
+    <div><strong>Hash du bloc :</strong> <span id="mine-res-hash"></span></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Mempool (transactions en attente)</h2>
+    <button id="mempool-refresh" type="button" class="btn btn-secondary btn-sm">Actualiser</button>
+  </div>
+  <div id="mempool-container">
+    <div class="empty-state"><strong>Chargement…</strong></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'blockchain_app/js/mining.js' %}"></script>
+{% endblock %}

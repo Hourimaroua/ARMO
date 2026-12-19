@@ -1,0 +1,32 @@
+{% extends "blockchain_app/base.html" %}
+{% load static %}
+
+{% block content %}
+<p class="page-intro">Exécutez tout le scénario de présentation orale en un clic par étape, sans rien saisir manuellement.</p>
+
+<section class="comprendre">
+  <button type="button" class="comprendre-toggle" aria-expanded="false">
+    <span>Comprendre : le scénario complet de la démonstration</span>
+    <span class="comprendre-chevron">Afficher ▼</span>
+  </button>
+  <div class="comprendre-body" hidden>
+    <p>Ce parcours montre les points clés demandés : coexistence d'ECDSA et d'EdDSA dans une même blockchain, récompense coinbase par preuve de travail, vérification cryptographique des signatures, détection instantanée d'une falsification et blocage d'une attaque par rejeu grâce au nonce.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Raccourci</h2>
+    <button id="btn-load-demo" type="button" class="btn btn-primary">Charger des données de démo</button>
+  </div>
+  <p style="margin: 0; font-size: 0.9rem; color: var(--color-text-muted);">
+    Crée automatiquement <strong>Alice (ECDSA)</strong> et <strong>Bob (EdDSA)</strong>, mine deux blocs de récompense, puis un troisième bloc contenant une transaction ECDSA et une transaction EdDSA.
+  </p>
+</section>
+
+<div id="demo-steps" class="demo-steps"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'blockchain_app/js/demo.js' %}"></script>
+{% endblock %}

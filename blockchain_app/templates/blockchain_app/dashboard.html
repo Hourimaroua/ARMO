@@ -1,0 +1,71 @@
+{% extends "blockchain_app/base.html" %}
+{% load static %}
+
+{% block content %}
+<p class="page-intro">Vue d'ensemble en temps réel du réseau, des blocs confirmés et de l'état de sécurité de la chaîne.</p>
+
+<section class="comprendre">
+  <button type="button" class="comprendre-toggle" aria-expanded="false">
+    <span>Comprendre : qu'est-ce qu'une blockchain ?</span>
+    <span class="comprendre-chevron">Afficher ▼</span>
+  </button>
+  <div class="comprendre-body" hidden>
+    <p>Une blockchain est un registre partagé composé de blocs reliés les uns aux autres par leur empreinte numérique (hash). Chaque bloc contient un ensemble de transactions signées numériquement par leurs expéditeurs.</p>
+    <p>Dans ce projet, une même blockchain accepte à la fois des signatures <strong>ECDSA</strong> (courbe secp256k1, comme Bitcoin) et <strong>EdDSA</strong> (courbe Ed25519, comme Solana). Si quelqu'un modifie une ancienne donnée, la chaîne est immédiatement détectée comme corrompue.</p>
+  </div>
+</section>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Hauteur de la chaîne</div>
+    <div id="stat-height" class="stat-value">—</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Transactions en attente</div>
+    <div id="stat-mempool" class="stat-value">—</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Portefeuilles</div>
+    <div id="stat-wallets" class="stat-value">—</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Difficulté de minage</div>
+    <div id="stat-difficulty" class="stat-value">—</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Validité</div>
+    <div id="stat-valid" class="stat-value">—</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Transactions confirmées</div>
+    <div id="stat-total-tx" class="stat-value">—</div>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Dernier bloc</h2>
+    <a href="{% url 'blockchain_chain' %}" class="btn btn-secondary btn-sm">Explorer la chaîne</a>
+  </div>
+  <div id="last-block-hash" class="full-value-box">Chargement…</div>
+  <div id="ecdsa-note" class="alert alert-info" style="margin-top: 16px; margin-bottom: 0;" hidden>
+    <strong>Note technique :</strong> ECDSA utilise temporairement la bibliothèque <code>cryptography</code> en attendant le module <code>ecdsa/</code> de Personne 1. EdDSA utilise directement le code from scratch du dépôt.
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Démarrage rapide</h2>
+  </div>
+  <p style="margin-top: 0; color: var(--color-text-muted);">Pour présenter le projet sans tout saisir manuellement, ouvrez la <strong>Démo guidée</strong> et suivez les étapes en un clic.</p>
+  <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+    <a href="{% url 'blockchain_demo' %}" class="btn btn-primary">Ouvrir la démo guidée</a>
+    <a href="{% url 'blockchain_wallets' %}" class="btn btn-secondary">Gérer les portefeuilles</a>
+    <button id="btn-refresh-dashboard" type="button" class="btn btn-secondary">Actualiser</button>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'blockchain_app/js/dashboard.js' %}"></script>
+{% endblock %}

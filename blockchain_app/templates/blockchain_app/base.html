@@ -1,0 +1,125 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} — Blockchain ARMO</title>
+  <link rel="stylesheet" href="{% static 'blockchain_app/css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'blockchain_app/css/style.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigation principale">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">BA</span>
+        <div>
+          <div class="brand-title">Blockchain ARMO</div>
+          <div class="brand-subtitle">M1 SSI · ECDSA &amp; EdDSA</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Réseau</div>
+      <ul class="nav-list">
+        <li>
+          <a class="nav-link {% if page_id == 'dashboard' %}is-active{% endif %}" href="{% url 'blockchain_dashboard' %}">
+            <span>Tableau de bord</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if page_id == 'wallets' %}is-active{% endif %}" href="{% url 'blockchain_wallets' %}">
+            <span>Portefeuilles</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if page_id == 'send' %}is-active{% endif %}" href="{% url 'blockchain_send' %}">
+            <span>Envoyer</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if page_id == 'mining' %}is-active{% endif %}" href="{% url 'blockchain_mining' %}">
+            <span>Mempool et minage</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if page_id == 'chain' %}is-active{% endif %}" href="{% url 'blockchain_chain' %}">
+            <span>Chaîne</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if page_id == 'validation' %}is-active{% endif %}" href="{% url 'blockchain_validation' %}">
+            <span>Validation</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if page_id == 'demo' %}is-active{% endif %}" href="{% url 'blockchain_demo' %}">
+            <span>Démo guidée</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-section-label">Autres modules</div>
+      <ul class="nav-list">
+        <li>
+          <span class="nav-link is-disabled" aria-disabled="true">
+            <span>Attaques</span>
+            <span class="nav-pill">bientôt</span>
+          </span>
+        </li>
+        <li>
+          <span class="nav-link is-disabled" aria-disabled="true">
+            <span>Performances</span>
+            <span class="nav-pill">bientôt</span>
+          </span>
+        </li>
+        <li>
+          <a class="nav-link" href="/eddsa/">
+            <span>Module EdDSA</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        Démo pédagogique hors ligne.<br>
+        Clés privées stockées côté serveur uniquement pour la démo.
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <h1 class="topbar-title">{{ page_title }}</h1>
+        <div class="topbar-right">
+          <div id="topbar-chain-status" class="chain-status-badge is-loading" role="status" aria-live="polite">
+            <span class="status-dot"></span>
+            <span>Vérification…</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal pour consulter une valeur complète -->
+  <div id="value-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="value-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="value-modal-title" class="modal-title">Valeur complète</h2>
+        <button id="value-modal-close" type="button" class="btn btn-secondary btn-sm">Fermer</button>
+      </div>
+      <div id="value-modal-body" class="full-value-box"></div>
+      <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+        <button id="value-modal-copy" type="button" class="btn btn-primary btn-sm">Copier</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="{% static 'blockchain_app/js/api.js' %}"></script>
+  <script src="{% static 'blockchain_app/js/common.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

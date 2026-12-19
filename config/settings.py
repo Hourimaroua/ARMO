@@ -12,7 +12,7 @@ ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
     "eddsa_app",        # front EdDSA (personne 2)
-    # "ecdsa_app",      # front ECDSA (personne 1)
+    "ecdsa_app",        # front ECDSA (personne 1)
     # "blockchain_app", # front blockchain (personne 3)
 ]
 

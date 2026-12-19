@@ -1,0 +1,60 @@
+{% extends "blockchain_app/base.html" %}
+{% load static %}
+
+{% block content %}
+<p class="page-intro">Créez des portefeuilles utilisant ECDSA ou EdDSA et consultez leurs clés publiques et soldes en temps réel.</p>
+
+<section class="comprendre">
+  <button type="button" class="comprendre-toggle" aria-expanded="false">
+    <span>Comprendre : portefeuille et paire de clés</span>
+    <span class="comprendre-chevron">Afficher ▼</span>
+  </button>
+  <div class="comprendre-body" hidden>
+    <p>Un portefeuille repose sur deux clés mathématiques liées : une <strong>clé publique</strong> (comme un RIB, que tout le monde peut voir pour vous envoyer des pièces) et une <strong>clé privée</strong> (comme un mot de passe secret, qui sert à signer vos dépenses).</p>
+    <p>Dans une vraie blockchain, la clé privée reste uniquement sur votre appareil. Ici, <strong>la clé privée est stockée côté serveur pour la démo uniquement</strong> et n'est jamais renvoyée par l'API.</p>
+  </div>
+</section>
+
+<div class="alert alert-warning">
+  <strong>Avertissement pédagogique :</strong> clé privée stockée pour la démo uniquement. Ne réutilisez jamais ces clés pour de vrais fonds.
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Créer un portefeuille</h2>
+  </div>
+  <form id="wallet-form" novalidate>
+    <div class="form-grid">
+      <div class="field">
+        <label for="wallet-name">Nom du portefeuille</label>
+        <input id="wallet-name" class="input" type="text" maxlength="40" placeholder="Ex : Alice" required>
+        <span id="wallet-name-error" class="field-error" hidden></span>
+      </div>
+      <div class="field">
+        <label for="wallet-scheme">Schéma de signature</label>
+        <select id="wallet-scheme" class="select">
+          <option value="ecdsa">ECDSA (secp256k1)</option>
+          <option value="eddsa">EdDSA (Ed25519)</option>
+        </select>
+      </div>
+      <div>
+        <button id="wallet-submit" type="submit" class="btn btn-primary">Créer le portefeuille</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Portefeuilles enregistrés</h2>
+    <button id="wallets-refresh" type="button" class="btn btn-secondary btn-sm">Actualiser</button>
+  </div>
+  <div id="wallets-container">
+    <div class="empty-state"><strong>Chargement…</strong></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'blockchain_app/js/wallets.js' %}"></script>
+{% endblock %}

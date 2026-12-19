@@ -1,0 +1,65 @@
+{% extends "blockchain_app/base.html" %}
+{% load static %}
+
+{% block content %}
+<p class="page-intro">Parcourez les blocs reliés par leur hash, cliquez sur un bloc pour inspecter son arbre de Merkle et vérifier chaque signature individuellement.</p>
+
+<section class="comprendre">
+  <button type="button" class="comprendre-toggle" aria-expanded="false">
+    <span>Comprendre : chaînage par hash et racine de Merkle</span>
+    <span class="comprendre-chevron">Afficher ▼</span>
+  </button>
+  <div class="comprendre-body" hidden>
+    <p>Chaque bloc contient le <strong>hash du bloc précédent</strong> (<code>previous_hash</code>). C'est ce lien qui forme une chaîne : modifier un ancien bloc casse son hash et invalide le lien vers le bloc suivant.</p>
+    <p>La <strong>racine de Merkle</strong> est une empreinte unique qui résume toutes les transactions du bloc. Si une seule transaction est modifiée (même d'un seul coin), la racine de Merkle change immédiatement.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Blocs de la chaîne</h2>
+    <button id="chain-refresh" type="button" class="btn btn-secondary btn-sm">Actualiser</button>
+  </div>
+  <div id="chain-broken-banner" class="alert alert-danger" hidden></div>
+  <div id="chain-scroll" class="chain-scroll">
+    <div class="empty-state"><strong>Chargement…</strong></div>
+  </div>
+</section>
+
+<section id="block-detail-card" class="card" hidden>
+  <div class="card-header">
+    <h2 id="detail-title" class="card-title">Détail du bloc</h2>
+    <span id="detail-status-badge"></span>
+  </div>
+
+  <div id="detail-checks" class="checks-grid"></div>
+
+  <div class="stats-grid" style="margin-top: 16px;">
+    <div class="stat-card">
+      <div class="stat-label">Horodatage</div>
+      <div id="detail-timestamp" class="stat-value" style="font-size: 1rem;">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Difficulté</div>
+      <div id="detail-difficulty" class="stat-value">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Nonce</div>
+      <div id="detail-nonce" class="stat-value mono">—</div>
+    </div>
+  </div>
+
+  <div style="display: grid; gap: 10px; margin-bottom: 20px;">
+    <div><strong>Hash du bloc :</strong> <span id="detail-hash"></span></div>
+    <div><strong>Hash précédent :</strong> <span id="detail-prev-hash"></span></div>
+    <div><strong>Racine de Merkle :</strong> <span id="detail-merkle"></span></div>
+  </div>
+
+  <h3 style="margin: 0 0 12px; font-size: 1rem;">Transactions du bloc</h3>
+  <div id="detail-txs"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'blockchain_app/js/chain.js' %}"></script>
+{% endblock %}

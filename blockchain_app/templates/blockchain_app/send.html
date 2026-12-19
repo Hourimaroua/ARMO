@@ -1,0 +1,74 @@
+{% extends "blockchain_app/base.html" %}
+{% load static %}
+
+{% block content %}
+<p class="page-intro">Signez et envoyez des pièces d'un portefeuille vers un autre. La transaction attendra dans le mempool jusqu'au prochain bloc miné.</p>
+
+<section class="comprendre">
+  <button type="button" class="comprendre-toggle" aria-expanded="false">
+    <span>Comprendre : signature numérique et nonce</span>
+    <span class="comprendre-chevron">Afficher ▼</span>
+  </button>
+  <div class="comprendre-body" hidden>
+    <p>Avant d'entrer dans le réseau, chaque transaction est <strong>signée</strong> avec la clé privée de l'expéditeur selon son schéma (ECDSA ou EdDSA). N'importe qui peut vérifier la signature avec la clé publique, mais personne ne peut l'imiter.</p>
+    <p>Chaque expéditeur possède aussi un compteur appelé <strong>nonce</strong> (0, 1, 2…). Si un attaquant essaie de rejouer une ancienne transaction déjà minée, son nonce ne correspond plus au prochain attendu et elle est refusée.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Nouvelle transaction</h2>
+  </div>
+  <div id="send-empty-hint" class="alert alert-info" hidden>
+    Il faut au moins deux portefeuilles pour effectuer un transfert. <a href="{% url 'blockchain_wallets' %}">Créez-en sur la page Portefeuilles</a> (et minez un bloc pour obtenir des pièces).
+  </div>
+  <form id="send-form" novalidate>
+    <div class="form-grid">
+      <div class="field">
+        <label for="tx-from">Expéditeur</label>
+        <select id="tx-from" class="select" required></select>
+        <span id="tx-from-hint" class="field-hint"></span>
+      </div>
+      <div class="field">
+        <label for="tx-to">Destinataire</label>
+        <select id="tx-to" class="select" required></select>
+        <span id="tx-to-error" class="field-error" hidden></span>
+      </div>
+      <div class="field">
+        <label for="tx-amount">Montant (entier)</label>
+        <input id="tx-amount" class="input" type="number" min="1" step="1" placeholder="Ex : 10" required>
+        <span id="tx-amount-error" class="field-error" hidden></span>
+      </div>
+      <div>
+        <button id="tx-submit" type="submit" class="btn btn-primary">Signer et envoyer</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section id="tx-result-card" class="card" hidden>
+  <div class="card-header">
+    <h2 class="card-title">Transaction soumise</h2>
+    <span id="tx-result-scheme"></span>
+  </div>
+  <div class="tx-tracker" aria-label="Suivi de la transaction">
+    <span class="tracker-step is-done">1. Signée</span>
+    <span class="tracker-arrow" aria-hidden="true">→</span>
+    <span class="tracker-step is-current">2. En attente (mempool)</span>
+    <span class="tracker-arrow" aria-hidden="true">→</span>
+    <span class="tracker-step">3. Confirmée (bloc N)</span>
+  </div>
+  <div style="margin-top: 16px; display: grid; gap: 12px;">
+    <div><strong>Identifiant (tx_id) :</strong> <span id="tx-result-id"></span></div>
+    <div><strong>Nonce utilisé :</strong> <span id="tx-result-nonce" class="mono"></span></div>
+    <div><strong>Signature :</strong> <div id="tx-result-sig" class="full-value-box" style="margin-top: 4px;"></div></div>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="{% url 'blockchain_mining' %}" class="btn btn-secondary">Aller miner cette transaction →</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'blockchain_app/js/send.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "blockchain_app/base.html" %}
+{% load static %}
+
+{% block content %}
+<p class="page-intro">Vérifiez intégralement la chaîne depuis le bloc genèse et testez les scénarios de falsification et de rejeu.</p>
+
+<section class="comprendre">
+  <button type="button" class="comprendre-toggle" aria-expanded="false">
+    <span>Comprendre : comment la chaîne est-elle vérifiée ?</span>
+    <span class="comprendre-chevron">Afficher ▼</span>
+  </button>
+  <div class="comprendre-body" hidden>
+    <p>La validation repart toujours de zéro (bloc genèse) et contrôle : le lien <code>previous_hash</code>, le hash d'en-tête, la preuve de travail, la racine de Merkle, chaque signature ECDSA ou EdDSA, l'ordre des nonces, les soldes non négatifs et les règles coinbase.</p>
+    <p>Si vous modifiez le montant d'une ancienne transaction, la racine de Merkle et la signature ne correspondent plus : l'erreur est signalée immédiatement sur le premier bloc cassé.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Audit complet de la chaîne</h2>
+    <button id="btn-validate" type="button" class="btn btn-primary">Vérifier toute la chaîne</button>
+  </div>
+  <div id="validation-result">
+    <div class="empty-state">
+      <strong>Cliquez sur « Vérifier toute la chaîne »</strong>
+      L'audit affichera le nombre de blocs et de signatures vérifiés, le temps d'exécution et toute anomalie éventuelle.
+    </div>
+  </div>
+</section>
+
+<div class="two-col">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Zone de démo : falsifier une transaction</h2>
+    </div>
+    <p style="margin-top: 0; font-size: 0.9rem; color: var(--color-text-muted);">Modifie directement le montant stocké dans un bloc déjà miné, sans recalculer le hash ni la signature.</p>
+    <form id="tamper-form" novalidate>
+      <div style="display: grid; gap: 12px;">
+        <div class="field">
+          <label for="tamper-block">Index du bloc</label>
+          <input id="tamper-block" class="input" type="number" min="1" step="1" value="1" required>
+        </div>
+        <div class="field">
+          <label for="tamper-tx">Index de la transaction</label>
+          <input id="tamper-tx" class="input" type="number" min="0" step="1" value="0" required>
+        </div>
+        <div class="field">
+          <label for="tamper-amount">Nouveau montant truqué</label>
+          <input id="tamper-amount" class="input" type="number" min="1" step="1" value="999" required>
+        </div>
+        <div>
+          <button id="btn-tamper" type="submit" class="btn btn-danger">Altérer la transaction</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Zone de démo : attaque par rejeu</h2>
+    </div>
+    <p style="margin-top: 0; font-size: 0.9rem; color: var(--color-text-muted);">Resoumet une transaction déjà minée au mempool. Le nonce ayant déjà été consommé, le réseau doit la rejeter.</p>
+    <form id="replay-form" novalidate>
+      <div style="display: grid; gap: 12px;">
+        <div class="field">
+          <label for="replay-block">Index du bloc</label>
+          <input id="replay-block" class="input" type="number" min="1" step="1" value="1" required>
+        </div>
+        <div class="field">
+          <label for="replay-tx">Index de la transaction</label>
+          <input id="replay-tx" class="input" type="number" min="0" step="1" value="1" required>
+        </div>
+        <div>
+          <button id="btn-replay" type="submit" class="btn btn-warning">Tenter le rejeu</button>
+        </div>
+      </div>
+    </form>
+    <div id="replay-result" style="margin-top: 16px;" hidden></div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Réinitialiser le réseau</h2>
+  </div>
+  <p style="margin-top: 0; font-size: 0.9rem; color: var(--color-text-muted);">Remet la blockchain à son seul bloc genèse et supprime tous les portefeuilles de démonstration.</p>
+  <button id="btn-reset" type="button" class="btn btn-secondary">Réinitialiser la chaîne</button>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'blockchain_app/js/validation.js' %}"></script>
+{% endblock %}

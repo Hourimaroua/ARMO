@@ -1,0 +1,72 @@
+/* Variables de design : palette, espacements, rayons, ombres, typographie */
+:root {
+  /* Couleurs de surface */
+  --color-navy: #0f172a;
+  --color-navy-hover: #1e293b;
+  --color-navy-border: #1e293b;
+  --color-bg: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f8fafc;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  /* Texte */
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-subtle: #64748b;
+  --color-text-inverse: #f8fafc;
+  --color-text-sidebar: #cbd5e1;
+
+  /* Accent et sémantique */
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-soft: #dbeafe;
+
+  --color-success: #15803d;
+  --color-success-bg: #dcfce7;
+  --color-success-border: #86efac;
+
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fee2e2;
+  --color-danger-border: #fca5a5;
+
+  --color-warning: #b45309;
+  --color-warning-bg: #fef3c7;
+  --color-warning-border: #fcd34d;
+
+  /* Badges schémas cryptographiques */
+  --color-ecdsa-text: #92400e;
+  --color-ecdsa-bg: #fef3c7;
+  --color-ecdsa-border: #fcd34d;
+
+  --color-eddsa-text: #115e59;
+  --color-eddsa-bg: #ccfbf1;
+  --color-eddsa-border: #5eead4;
+
+  /* Espacements (4 / 8 / 12 / 16 / 24 / 32) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Rayons */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+
+  /* Ombres */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+
+  /* Typographie */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Dimensions */
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+}

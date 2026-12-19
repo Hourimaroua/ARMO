@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# État local de la blockchain de démo (Personne 3)
+data/
+

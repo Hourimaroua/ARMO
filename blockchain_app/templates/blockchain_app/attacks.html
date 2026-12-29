@@ -1,0 +1,140 @@
+{% extends "blockchain_app/base.html" %}
+{% load static %}
+
+{% block content %}
+<p class="page-intro">Démonstrations interactives des attaques classiques (réutilisation de nonce ECDSA, malléabilité, falsification, rejeu) et de la résistance d'EdDSA.</p>
+
+<section class="comprendre">
+  <button type="button" class="comprendre-toggle" aria-expanded="false">
+    <span>Comprendre : quelles menaces cryptographiques et blockchain sont testées ?</span>
+    <span class="comprendre-chevron">Afficher ▼</span>
+  </button>
+  <div class="comprendre-body" hidden>
+    <p><strong>1. Réutilisation de nonce ECDSA :</strong> si le même <code>k</code> signe deux messages, <code>r</code> est identique et n'importe qui peut retrouver <code>k = (e₁ − e₂)(s₁ − s₂)⁻¹ mod n</code> puis la clé privée <code>d</code>. Le nonce déterministe RFC 6979 élimine ce risque.</p>
+    <p><strong>2. Malléabilité de signature :</strong> en ECDSA, <code>(r, n − s)</code> vérifie la même équation que <code>(r, s)</code> ; la normalisation <code>low-s</code> (<code>s ≤ n/2</code>) bloque la variante. En EdDSA, <code>S ≥ L</code> est rejeté.</p>
+    <p><strong>3. Falsification &amp; Rejeu :</strong> altérer un bloc casse le hash, la racine de Merkle et la signature ; rejouer une transaction déjà minée est bloqué par le nonce de compte.</p>
+    <p><strong>4. Résistance d'EdDSA :</strong> nonce déterministe (RFC 8032), rejet des clés publiques de petit ordre (cofacteur 8) et formules d'Edwards complètes sans branchement.</p>
+  </div>
+</section>
+
+<div class="two-col">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">1. Attaque ECDSA : réutilisation du nonce</h2>
+    </div>
+    <p style="margin-top: 0; font-size: 0.9rem; color: var(--color-text-muted);">
+      Signe deux messages avec le même nonce fautif <code>k</code> puis retrouve mathématiquement la clé privée <code>d</code>.
+    </p>
+    <form id="nonce-reuse-form" novalidate>
+      <div style="display: grid; gap: 12px;">
+        <div class="field">
+          <label for="nonce-m1">Message 1</label>
+          <input id="nonce-m1" class="input" type="text" value="Alice -> Bob : 10" required>
+        </div>
+        <div class="field">
+          <label for="nonce-m2">Message 2</label>
+          <input id="nonce-m2" class="input" type="text" value="Alice -> Carl : 20" required>
+        </div>
+        <div>
+          <button id="btn-nonce-reuse" type="submit" class="btn btn-danger">Lancer l'attaque par nonce</button>
+        </div>
+      </div>
+    </form>
+    <div id="nonce-reuse-result" style="margin-top: 16px;" hidden></div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">2. Malléabilité (r, s) &amp; contre-mesure low-s</h2>
+    </div>
+    <p style="margin-top: 0; font-size: 0.9rem; color: var(--color-text-muted);">
+      Compare la variante malléable <code>(r, n − s)</code> en ECDSA (avec/sans <code>strict_low_s</code>) et <code>(R, S + L)</code> en EdDSA.
+    </p>
+    <form id="malleability-form" novalidate>
+      <div style="display: grid; gap: 12px;">
+        <div class="field">
+          <label for="mall-msg">Message à signer</label>
+          <input id="mall-msg" class="input" type="text" value="Alice -> Bob : 15" required>
+        </div>
+        <div>
+          <button id="btn-malleability" type="submit" class="btn btn-warning">Tester la malléabilité</button>
+        </div>
+      </div>
+    </form>
+    <div id="malleability-result" style="margin-top: 16px;" hidden></div>
+  </section>
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">3. Falsifier une transaction (bloc miné)</h2>
+    </div>
+    <p style="margin-top: 0; font-size: 0.9rem; color: var(--color-text-muted);">
+      Modifie directement le montant stocké dans un bloc déjà miné, sans recalculer le hash ni la signature, puis lance un audit.
+    </p>
+    <form id="tamper-form" novalidate>
+      <div style="display: grid; gap: 12px;">
+        <div class="field">
+          <label for="tamper-block">Index du bloc</label>
+          <input id="tamper-block" class="input" type="number" min="1" step="1" value="1" required>
+        </div>
+        <div class="field">
+          <label for="tamper-tx">Index de la transaction</label>
+          <input id="tamper-tx" class="input" type="number" min="0" step="1" value="0" required>
+        </div>
+        <div class="field">
+          <label for="tamper-amount">Nouveau montant truqué</label>
+          <input id="tamper-amount" class="input" type="number" min="1" step="1" value="999" required>
+        </div>
+        <div>
+          <button id="btn-tamper" type="submit" class="btn btn-danger">Altérer la transaction</button>
+        </div>
+      </div>
+    </form>
+    <div id="tamper-result" style="margin-top: 16px;" hidden></div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">4. Attaque par rejeu (nonce de compte)</h2>
+    </div>
+    <p style="margin-top: 0; font-size: 0.9rem; color: var(--color-text-muted);">
+      Resoumet une transaction déjà minée au mempool. Le nonce ayant déjà été consommé, le réseau doit la rejeter.
+    </p>
+    <form id="replay-form" novalidate>
+      <div style="display: grid; gap: 12px;">
+        <div class="field">
+          <label for="replay-block">Index du bloc</label>
+          <input id="replay-block" class="input" type="number" min="1" step="1" value="1" required>
+        </div>
+        <div class="field">
+          <label for="replay-tx">Index de la transaction</label>
+          <input id="replay-tx" class="input" type="number" min="0" step="1" value="1" required>
+        </div>
+        <div>
+          <button id="btn-replay" type="submit" class="btn btn-warning">Tenter le rejeu</button>
+        </div>
+      </div>
+    </form>
+    <div id="replay-result" style="margin-top: 16px;" hidden></div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">5. Résistance d'EdDSA (nonce déterministe, petit ordre &amp; canaux auxiliaires)</h2>
+    <button id="btn-eddsa-resistance" type="button" class="btn btn-primary">Vérifier les protections EdDSA</button>
+  </div>
+  <div id="eddsa-resistance-result">
+    <div class="empty-state">
+      <strong>Cliquez sur « Vérifier les protections EdDSA »</strong>
+      Exécute les tests en direct sur le module Ed25519 : nonce déterministe RFC 8032, rejet des points d'ordre faible (ordre 1 et 2) et sécurité face aux canaux auxiliaires.
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'blockchain_app/js/attacks.js' %}"></script>
+{% endblock %}

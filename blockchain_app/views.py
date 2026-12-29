@@ -102,6 +102,18 @@ def page_demo(request):
     return render(request, "blockchain_app/demo.html", _page_context("demo", "Démo guidée"))
 
 
+@ensure_csrf_cookie
+@require_GET
+def page_attacks(request):
+    return render(request, "blockchain_app/attacks.html", _page_context("attacks", "Attaques et sécurité"))
+
+
+@ensure_csrf_cookie
+@require_GET
+def page_performances(request):
+    return render(request, "blockchain_app/performances.html", _page_context("performances", "Performances"))
+
+
 # ---------------------------------------------------------------
 # API JSON
 # ---------------------------------------------------------------
@@ -237,3 +249,127 @@ def api_demo_load(request):
         return _ok(state)
     except BlockchainError as err:
         return _erreur(err.code, err.message, status=_statut_pour_code(err.code))
+
+
+@require_POST
+def api_attack_nonce_reuse(request):
+    from ecdsa.curve import SECP256K1
+    from ecdsa.keys import generate_keypair
+    from ecdsa.modular import mod_inv
+    from ecdsa.signature import hash_to_int, sign
+
+    try:
+        data = _lire_json(request)
+    except BlockchainError as err:
+        return _erreur(err.code, err.message, status=400)
+
+    msg1 = str(data.get("message1") or "Alice -> Bob : 10").encode("utf-8")
+    msg2 = str(data.get("message2") or "Alice -> Carl : 20").encode("utf-8")
+    if msg1 == msg2:
+        return _erreur("SAME_MESSAGES", "Les deux messages doivent être différents pour récupérer la clé privée.", status=400)
+
+    n = SECP256K1.n
+    d, _ = generate_keypair()
+    k = 0x1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF % n
+    r1, s1 = sign(d, msg1, k=k, low_s=False)
+    r2, s2 = sign(d, msg2, k=k, low_s=False)
+
+    e1 = hash_to_int(msg1, SECP256K1)
+    e2 = hash_to_int(msg2, SECP256K1)
+    k_recovered = (e1 - e2) * mod_inv(s1 - s2, n) % n
+    d_recovered = (s1 * k_recovered - e1) * mod_inv(r1, n) % n
+
+    rfc_r1, _ = sign(d, msg1, low_s=False)
+    rfc_r2, _ = sign(d, msg2, low_s=False)
+
+    return _ok({
+        "same_r": r1 == r2,
+        "r1": format(r1, "064x"),
+        "d_real": format(d, "064x"),
+        "d_recovered": format(d_recovered, "064x"),
+        "recovered_match": d_recovered == d,
+        "rfc6979_prevents_reuse": rfc_r1 != rfc_r2,
+    })
+
+
+@require_POST
+def api_attack_malleability(request):
+    from ecdsa.curve import SECP256K1
+    from ecdsa.keys import generate_keypair
+    from ecdsa.signature import sign
+    from ecdsa.verification import verify
+    from eddsa.curve import L
+    from eddsa.keys import generer_cles as eddsa_generer_cles
+    from eddsa.signature import signer as eddsa_signer, verifier as eddsa_verifier
+
+    try:
+        data = _lire_json(request)
+    except BlockchainError as err:
+        return _erreur(err.code, err.message, status=400)
+
+    msg = str(data.get("message") or "Alice -> Bob : 15").encode("utf-8")
+
+    # ECDSA (r, s) vs (r, n - s)
+    d, q = generate_keypair()
+    r, s = sign(d, msg)
+    twin_s = SECP256K1.n - s
+
+    # EdDSA (R, S) vs (R, S + L)
+    ed_priv, ed_pub = eddsa_generer_cles()
+    ed_sig = eddsa_signer(msg, ed_priv)
+    ed_s = int.from_bytes(ed_sig[32:], "little")
+    ed_sig_malleable = ed_sig[:32] + (ed_s + L).to_bytes(32, "little")
+
+    return _ok({
+        "ecdsa_original_valid": verify(q, msg, (r, s), strict_low_s=True),
+        "ecdsa_malleable_valid_without_low_s": verify(q, msg, (r, twin_s), strict_low_s=False),
+        "ecdsa_malleable_valid_with_low_s": verify(q, msg, (r, twin_s), strict_low_s=True),
+        "eddsa_original_valid": eddsa_verifier(msg, ed_sig, ed_pub),
+        "eddsa_s_plus_l_valid": eddsa_verifier(msg, ed_sig_malleable, ed_pub),
+    })
+
+
+@require_POST
+def api_attack_eddsa_resistance(request):
+    from eddsa.curve import NEUTRE, P, encoder, est_ordre_faible
+    from eddsa.keys import generer_cles as eddsa_generer_cles
+    from eddsa.signature import signer as eddsa_signer, verifier as eddsa_verifier
+
+    priv, _ = eddsa_generer_cles()
+    sig_a1 = eddsa_signer(b"message identique", priv)
+    sig_a2 = eddsa_signer(b"message identique", priv)
+    sig_b = eddsa_signer(b"autre message", priv)
+
+    neutral_pub = encoder(NEUTRE)
+    forged_sig = neutral_pub + (0).to_bytes(32, "little")
+
+    return _ok({
+        "deterministic_same_msg": sig_a1 == sig_a2,
+        "distinct_msgs_distinct_r": sig_a1[:32] != sig_b[:32],
+        "small_order_detected": est_ordre_faible(NEUTRE) and est_ordre_faible((0, P - 1)),
+        "neutral_forged_sig_rejected": not eddsa_verifier(b"n'importe quoi", forged_sig, neutral_pub),
+    })
+
+
+@require_POST
+def api_performances_run(request):
+    from benchmarks.comparison import charger_bibliotheque, charger_ecdsa, charger_eddsa, mesurer
+
+    try:
+        data = _lire_json(request)
+    except BlockchainError as err:
+        return _erreur(err.code, err.message, status=400)
+
+    iterations = data.get("iterations", 5)
+    if not isinstance(iterations, int) or isinstance(iterations, bool) or iterations < 1 or iterations > 25:
+        return _erreur("BAD_INPUT", "Le nombre d'itérations doit être un entier entre 1 et 25.", status=400)
+
+    results = [mesurer("EdDSA (from scratch)", *charger_eddsa(), n=iterations)]
+    bib = charger_bibliotheque()
+    if bib:
+        results.append(mesurer("EdDSA (bibliothèque)", *bib, n=iterations))
+    ecdsa_fns = charger_ecdsa()
+    if ecdsa_fns:
+        results.append(mesurer("ECDSA (from scratch)", *ecdsa_fns, n=iterations))
+
+    return _ok({"iterations": iterations, "results": results})

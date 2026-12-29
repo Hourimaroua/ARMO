@@ -1,0 +1,42 @@
+{% extends "blockchain_app/base.html" %}
+{% load static %}
+
+{% block content %}
+<p class="page-intro">Évaluation expérimentale : comparez les temps de génération, signature et vérification, la taille des clés/signatures et le débit de validation d'un bloc.</p>
+
+<section class="comprendre">
+  <button type="button" class="comprendre-toggle" aria-expanded="false">
+    <span>Comprendre : que mesure ce banc d'essai ?</span>
+    <span class="comprendre-chevron">Afficher ▼</span>
+  </button>
+  <div class="comprendre-body" hidden>
+    <p>Le module <code>benchmarks/comparison.py</code> exécute <code>N</code> générations de clés, signatures et vérifications pour <strong>EdDSA (from scratch)</strong>, <strong>EdDSA (bibliothèque cryptography)</strong> et <strong>ECDSA (from scratch)</strong>.</p>
+    <p>Le débit de validation d'un bloc est estimé en <strong>vérifications par seconde (verif/s)</strong> : un bloc contenant <em>K</em> transactions exige <em>K</em> vérifications de signature.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Lancer la comparaison expérimentale</h2>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <label for="bench-iterations" style="font-size: 0.875rem; font-weight: 600;">Itérations (N)</label>
+      <select id="bench-iterations" class="input" style="width: auto;">
+        <option value="3">3 (rapide)</option>
+        <option value="5" selected>5 (équilibré)</option>
+        <option value="10">10 (précis)</option>
+      </select>
+      <button id="btn-run-bench" type="button" class="btn btn-primary">Exécuter le benchmark</button>
+    </div>
+  </div>
+  <div id="bench-result">
+    <div class="empty-state">
+      <strong>Cliquez sur « Exécuter le benchmark »</strong>
+      Les mesures s'exécutent en Python pur sur les modules <code>ecdsa/</code> et <code>eddsa/</code> (comptez quelques secondes pour N = 5).
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'blockchain_app/js/performances.js' %}"></script>
+{% endblock %}

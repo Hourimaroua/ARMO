@@ -10,14 +10,6 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Navigation principale">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">BA</span>
-        <div>
-          <div class="brand-title">Blockchain ARMO</div>
-          <div class="brand-subtitle">M1 SSI · ECDSA &amp; EdDSA</div>
-        </div>
-      </div>
-
       <div class="nav-section-label">Réseau</div>
       <ul class="nav-list">
         <li>
@@ -60,21 +52,13 @@
       <div class="nav-section-label">Autres modules</div>
       <ul class="nav-list">
         <li>
-          <span class="nav-link is-disabled" aria-disabled="true">
+          <a class="nav-link {% if page_id == 'attacks' %}is-active{% endif %}" href="{% url 'blockchain_attacks' %}">
             <span>Attaques</span>
-            <span class="nav-pill">bientôt</span>
-          </span>
+          </a>
         </li>
         <li>
-          <span class="nav-link is-disabled" aria-disabled="true">
+          <a class="nav-link {% if page_id == 'performances' %}is-active{% endif %}" href="{% url 'blockchain_performances' %}">
             <span>Performances</span>
-            <span class="nav-pill">bientôt</span>
-          </span>
-        </li>
-        <li>
-          <a class="nav-link" href="/eddsa/">
-            <span>Module EdDSA</span>
-            <span aria-hidden="true">↗</span>
           </a>
         </li>
       </ul>

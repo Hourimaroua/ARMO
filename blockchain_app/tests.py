@@ -37,6 +37,8 @@ class TestBlockchainAPI(SimpleTestCase):
             "/blockchain/chaine/",
             "/blockchain/validation/",
             "/blockchain/demo/",
+            "/blockchain/attaques/",
+            "/blockchain/performances/",
         ]:
             with self.subTest(path=path):
                 rep = self.client.get(path)
@@ -130,3 +132,29 @@ class TestBlockchainAPI(SimpleTestCase):
         rep = self.client.get("/blockchain/api/blocks/99")
         self.assertEqual(rep.status_code, 404)
         self.assertEqual(rep.json()["error"]["code"], "BLOCK_NOT_FOUND")
+
+    def test_attaques_et_performances(self):
+        rn = self._post_json(
+            "/blockchain/api/attacks/nonce-reuse",
+            {"message1": "m1", "message2": "m2"},
+        )
+        self.assertEqual(rn.status_code, 200)
+        self.assertTrue(rn.json()["data"]["same_r"])
+        self.assertTrue(rn.json()["data"]["recovered_match"])
+        self.assertTrue(rn.json()["data"]["rfc6979_prevents_reuse"])
+
+        rm = self._post_json("/blockchain/api/attacks/malleability", {"message": "tx"})
+        self.assertEqual(rm.status_code, 200)
+        self.assertTrue(rm.json()["data"]["ecdsa_malleable_valid_without_low_s"])
+        self.assertFalse(rm.json()["data"]["ecdsa_malleable_valid_with_low_s"])
+        self.assertFalse(rm.json()["data"]["eddsa_s_plus_l_valid"])
+
+        re = self._post_json("/blockchain/api/attacks/eddsa-resistance", {})
+        self.assertEqual(re.status_code, 200)
+        self.assertTrue(re.json()["data"]["deterministic_same_msg"])
+        self.assertTrue(re.json()["data"]["small_order_detected"])
+        self.assertTrue(re.json()["data"]["neutral_forged_sig_rejected"])
+
+        rp = self._post_json("/blockchain/api/performances/run", {"iterations": 2})
+        self.assertEqual(rp.status_code, 200)
+        self.assertGreaterEqual(len(rp.json()["data"]["results"]), 2)

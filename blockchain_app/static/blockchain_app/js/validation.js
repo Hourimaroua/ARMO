@@ -73,64 +73,11 @@
     }
   }
 
-  async function onTamper(ev) {
-    ev.preventDefault();
-    const btn = document.getElementById("btn-tamper");
-    btn.disabled = true;
-    try {
-      const res = await window.BlockchainAPI.post("/api/demo/tamper", {
-        block_index: Number(document.getElementById("tamper-block").value),
-        tx_index: Number(document.getElementById("tamper-tx").value),
-        amount: Number(document.getElementById("tamper-amount").value),
-      });
-      window.BC.toast(
-        "Transaction altérée (bloc #" + res.block_index + ", " + res.old_amount + " → " + res.new_amount + ").",
-        "warning"
-      );
-      await runValidate();
-    } catch (err) {
-      window.BC.toast(err.message, "danger");
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  async function onReplay(ev) {
-    ev.preventDefault();
-    const btn = document.getElementById("btn-replay");
-    const out = document.getElementById("replay-result");
-    btn.disabled = true;
-    try {
-      const res = await window.BlockchainAPI.post("/api/demo/replay", {
-        block_index: Number(document.getElementById("replay-block").value),
-        tx_index: Number(document.getElementById("replay-tx").value),
-      });
-      out.hidden = false;
-      if (!res.accepted) {
-        out.innerHTML =
-          '<div class="alert alert-success" style="margin-bottom: 0;">' +
-            "<strong>🛡️ Rejeu bloqué !</strong> " +
-            window.BC.escapeHtml(res.error.message) +
-            ' (<span class="mono">' + window.BC.escapeHtml(res.error.code) + "</span>)" +
-          "</div>";
-        window.BC.toast("Attaque par rejeu bloquée avec succès.", "success");
-      } else {
-        out.innerHTML =
-          '<div class="alert alert-danger" style="margin-bottom: 0;">La transaction a été acceptée.</div>';
-      }
-    } catch (err) {
-      window.BC.toast(err.message, "danger");
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
   async function onReset() {
     const btn = document.getElementById("btn-reset");
     btn.disabled = true;
     try {
       await window.BlockchainAPI.post("/api/demo/reset", {});
-      document.getElementById("replay-result").hidden = true;
       window.BC.toast("Chaîne et portefeuilles réinitialisés.", "info");
       await runValidate();
     } catch (err) {
@@ -140,28 +87,8 @@
     }
   }
 
-  async function prefillLastTx() {
-    try {
-      const blocks = await window.BlockchainAPI.get("/api/blocks");
-      for (let i = blocks.length - 1; i >= 1; i -= 1) {
-        if (blocks[i].transactions.length > 1) {
-          document.getElementById("tamper-block").value = String(blocks[i].index);
-          document.getElementById("tamper-tx").value = "1";
-          document.getElementById("replay-block").value = String(blocks[i].index);
-          document.getElementById("replay-tx").value = "1";
-          return;
-        }
-      }
-    } catch (e) {
-      // ignorer
-    }
-  }
-
   document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("btn-validate").addEventListener("click", runValidate);
-    document.getElementById("tamper-form").addEventListener("submit", onTamper);
-    document.getElementById("replay-form").addEventListener("submit", onReplay);
     document.getElementById("btn-reset").addEventListener("click", onReset);
-    prefillLastTx();
   });
 })();

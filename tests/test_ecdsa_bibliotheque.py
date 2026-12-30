@@ -52,9 +52,13 @@ class TestContreBibliotheque(unittest.TestCase):
             message = os.urandom(40)
             der = self._cle_lib(priv).sign(message, ec.ECDSA(hashes.SHA256()))
             r, s = decode_dss_signature(der)
-            sig = r.to_bytes(32, "big") + s.to_bytes(32, "big")
-            self.assertTrue(verifier(message, sig, pub))   # même si s est « haut » : low-s non imposé
-
+            n = SECP256K1.n
+            s_bas = min(s, n - s)
+            sig = r.to_bytes(32, "big") + s_bas.to_bytes(32, "big")
+            self.assertTrue(verifier(message, sig, pub))
+            sig_haute = r.to_bytes(32, "big") + (n - s_bas).to_bytes(32, "big")
+            self.assertFalse(verifier(message, sig_haute, pub))   # low-s imposé
+            
     def test_nous_et_la_bibliotheque_rejetons_une_signature_modifiee(self):
         priv, pub = generer_cles()
         message = b"message"

@@ -36,4 +36,4 @@ def verifier(msg: bytes, sig: bytes, pub: bytes) -> bool:
     except ValueError:
         return False
     r, s = int.from_bytes(sig[:32], "big"), int.from_bytes(sig[32:], "big")
-    return verify(Q, msg, (r, s), SECP256K1)
+    return verify(Q, msg, (r, s), SECP256K1, strict_low_s=True)
